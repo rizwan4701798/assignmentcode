@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>High-Performance In-Memory Cache Server - CTO Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+            overflow: hidden;
+        }
+
+        .slide {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+            padding: 60px 80px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            position: relative;
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .slide-number {
+            position: absolute;
+            bottom: 30px;
+            right: 40px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        h1 {
+            font-size: 2.8em;
+            color: #00d4ff;
+            margin-bottom: 30px;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        h2 {
+            font-size: 2.2em;
+            color: #00d4ff;
+            margin-bottom: 40px;
+            border-bottom: 3px solid #00d4ff;
+            padding-bottom: 15px;
+        }
+
+        h3 {
+            font-size: 1.4em;
+            color: #ffd700;
+            margin: 25px 0 15px 0;
+        }
+
+        p, li {
+            font-size: 1.3em;
+            line-height: 1.8;
+            color: #ddd;
+        }
+
+        ul {
+            margin-left: 40px;
+        }
+
+        li {
+            margin: 12px 0;
+        }
+
+        .title-slide {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .title-slide h1 {
+            font-size: 3.5em;
+            margin-bottom: 20px;
+        }
+
+        .title-slide .subtitle {
+            font-size: 1.8em;
+            color: #888;
+            margin-bottom: 60px;
+        }
+
+        .title-slide .author {
+            font-size: 1.4em;
+            color: #666;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 1.1em;
+        }
+
+        th, td {
+            padding: 15px 20px;
+            text-align: left;
+            border-bottom: 1px solid #333;
+        }
+
+        th {
+            background: #0f3460;
+            color: #00d4ff;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .code-block {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 20px 25px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.95em;
+            line-height: 1.6;
+            overflow-x: auto;
+            margin: 20px 0;
+            color: #c9d1d9;
+        }
+
+        .code-block .keyword { color: #ff7b72; }
+        .code-block .type { color: #79c0ff; }
+        .code-block .string { color: #a5d6ff; }
+        .code-block .comment { color: #8b949e; }
+        .code-block .number { color: #ffa657; }
+
+        .architecture-diagram {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 30px;
+            font-family: 'Consolas', monospace;
+            font-size: 1.1em;
+            line-height: 1.8;
+            text-align: center;
+            margin: 30px 0;
+            color: #58a6ff;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            flex: 1;
+        }
+
+        .column {
+            padding: 20px;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #0f3460 0%, #1a1a4e 100%);
+            border-left: 4px solid #00d4ff;
+            padding: 20px 25px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, #0f3460 0%, #16213e 100%);
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 25px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.2);
+        }
+
+        .feature-card h4 {
+            color: #00d4ff;
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            font-size: 1em;
+            color: #999;
+        }
+
+        .checkmark { color: #00ff88; }
+        .crossmark { color: #ff6b6b; }
+
+        .controls {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 1000;
+        }
+
+        .controls button {
+            background: #0f3460;
+            color: #00d4ff;
+            border: 2px solid #00d4ff;
+            padding: 12px 30px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .controls button:hover {
+            background: #00d4ff;
+            color: #1a1a2e;
+        }
+
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: #00d4ff;
+            transition: width 0.3s;
+            z-index: 1000;
+        }
+
+        .qa-slide {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .qa-slide h1 {
+            font-size: 4em;
+            margin-bottom: 40px;
+        }
+
+        .emoji { font-size: 1.2em; }
+
+        @media print {
+            .slide {
+                display: block !important;
+                page-break-after: always;
+                height: auto;
+                min-height: 100vh;
+            }
+            .controls, .progress-bar {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-bar" id="progress"></div>
+
+    <!-- Slide 1: Title -->
+    <div class="slide title-slide active">
+        <h1>High-Performance In-Memory Cache Server</h1>
+        <div class="subtitle">.NET 8 Implementation with TCP-based Client-Server Architecture</div>
+        <div class="author">CTO Technical Demo</div>
+        <div class="slide-number">1 / 15</div>
+    </div>
+
+    <!-- Slide 2: Agenda -->
+    <div class="slide">
+        <h2>Agenda</h2>
+        <ul style="font-size: 1.5em; line-height: 2.2;">
+            <li>Architecture Overview</li>
+            <li>Key Features</li>
+            <li>Technical Design Decisions</li>
+            <li>Implementation Deep Dive</li>
+            <li>Live Demo</li>
+            <li>Q&A</li>
+        </ul>
+        <div class="slide-number">2 / 15</div>
+    </div>
+
+    <!-- Slide 3: Architecture Overview -->
+    <div class="slide">
+        <h2>Architecture Overview</h2>
+        <div class="architecture-diagram">
+┌─────────────────────┐           TCP:5050           ┌────────────────────────┐
+│                     │ ◄──────────────────────────► │                        │
+│    Cache Client     │      CRUD Operations         │     Cache Server       │
+│   (Class Library)   │                              │   (Windows Service)    │
+│                     │ ◄──────────────────────────► │                        │
+└─────────────────────┘           TCP:5051           └────────────────────────┘
+                              Event Notifications
+        </div>
+        <div class="two-column">
+            <div class="column">
+                <h3>Components</h3>
+                <ul>
+                    <li><strong>CacheServer</strong> - Windows Service</li>
+                    <li><strong>CacheClient</strong> - Thin client library</li>
+                    <li><strong>CacheClientTest</strong> - Demo console app</li>
+                </ul>
+            </div>
+            <div class="column">
+                <h3>Communication</h3>
+                <ul>
+                    <li>Port 5050: Request/Response</li>
+                    <li>Port 5051: Push Notifications</li>
+                    <li>JSON over TCP</li>
+                </ul>
+            </div>
+        </div>
+        <div class="slide-number">3 / 15</div>
+    </div>
+
+    <!-- Slide 4: Core Features -->
+    <div class="slide">
+        <h2>Core Features</h2>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <h4>CRUD Operations</h4>
+                <p>Create, Read, Update, Delete with full thread safety</p>
+            </div>
+            <div class="feature-card">
+                <h4>Item Expiration</h4>
+                <p>TTL-based auto-removal with lazy + proactive cleanup</p>
+            </div>
+            <div class="feature-card">
+                <h4>LFU Eviction</h4>
+                <p>Least Frequently Used policy with O(1) complexity</p>
+            </div>
+            <div class="feature-card">
+                <h4>Event Notifications</h4>
+                <p>Real-time push notifications for cache events</p>
+            </div>
+        </div>
+        <div class="slide-number">4 / 15</div>
+    </div>
+
+    <!-- Slide 5: Item Expiration -->
+    <div class="slide">
+        <h2>Item Expiration Strategy</h2>
+        <div class="two-column">
+            <div class="column">
+                <h3>1. Lazy Expiration (On Access)</h3>
+                <ul>
+                    <li>Check expiration on every Read/Update</li>
+                    <li>Zero overhead when item not accessed</li>
+                    <li>Immediate removal of stale data</li>
+                </ul>
+                <div class="code-block">
+<span class="keyword">public bool</span> IsExpired => 
+    ExpiresAt.HasValue && 
+    DateTime.UtcNow > ExpiresAt.Value;
+                </div>
+            </div>
+            <div class="column">
+                <h3>2. Proactive Cleanup (Background)</h3>
+                <ul>
+                    <li>Timer runs every 60 seconds</li>
+                    <li>Scans and removes expired items</li>
+                    <li>Prevents memory leaks</li>
+                </ul>
+                <div class="code-block">
+<span class="keyword">new</span> Timer(
+    CleanupExpiredItems,
+    <span class="keyword">null</span>,
+    TimeSpan.FromSeconds(<span class="number">60</span>),
+    TimeSpan.FromSeconds(<span class="number">60</span>));
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">5 / 15</div>
+    </div>
+
+    <!-- Slide 6: LFU vs LRU -->
+    <div class="slide">
+        <h2>Why LFU over LRU?</h2>
+        <table>
+            <tr>
+                <th>Scenario</th>
+                <th>LRU (Least Recently Used)</th>
+                <th>LFU (Least Frequently Used)</th>
+            </tr>
+            <tr>
+                <td>One-time bulk scan</td>
+                <td><span class="crossmark">❌</span> Evicts frequently used items</td>
+                <td><span class="checkmark">✅</span> Keeps frequently used items</td>
+            </tr>
+            <tr>
+                <td>Hot data protection</td>
+                <td><span class="crossmark">❌</span> Poor</td>
+                <td><span class="checkmark">✅</span> Excellent</td>
+            </tr>
+            <tr>
+                <td>Implementation</td>
+                <td><span class="checkmark">✅</span> Simpler</td>
+                <td><span class="crossmark">❌</span> More complex</td>
+            </tr>
+            <tr>
+                <td>Real-world caching</td>
+                <td>Good for recency-based access</td>
+                <td><span class="checkmark">✅</span> Better for frequency-based access</td>
+            </tr>
+        </table>
+        <div class="highlight-box">
+            <strong>Our Choice:</strong> LFU - Better for caching patterns where some keys are accessed much more frequently than others (80/20 rule).
+        </div>
+        <div class="slide-number">6 / 15</div>
+    </div>
+
+    <!-- Slide 7: LFU Implementation -->
+    <div class="slide">
+        <h2>LFU Implementation - O(1) Complexity</h2>
+        <div class="code-block" style="font-size: 1em;">
+<span class="comment">// Main cache storage</span>
+<span class="type">Dictionary</span>&lt;<span class="type">string</span>, <span class="type">CacheItem</span>&gt; _cache;
+    <span class="comment">// key → { Value, Frequency, ExpiresAt }</span>
+
+<span class="comment">// Frequency buckets - keys grouped by access count</span>
+<span class="type">Dictionary</span>&lt;<span class="type">int</span>, <span class="type">HashSet</span>&lt;<span class="type">string</span>&gt;&gt; _frequencyBuckets;
+    <span class="comment">// 1 → { "keyA", "keyB" }</span>
+    <span class="comment">// 3 → { "keyC" }</span>
+    <span class="comment">// 5 → { "keyD", "keyE" }</span>
+
+<span class="comment">// Tracks lowest frequency for O(1) eviction</span>
+<span class="type">int</span> _minFrequency;
+        </div>
+        <table>
+            <tr><th>Operation</th><th>Complexity</th><th>How</th></tr>
+            <tr><td>Add key</td><td>O(1)</td><td>HashSet.Add()</td></tr>
+            <tr><td>Remove key</td><td>O(1)</td><td>HashSet.Remove()</td></tr>
+            <tr><td>Increment frequency</td><td>O(1)</td><td>Move between buckets</td></tr>
+            <tr><td>Find victim for eviction</td><td>O(1)</td><td>Use _minFrequency pointer</td></tr>
+        </table>
+        <div class="slide-number">7 / 15</div>
+    </div>
+
+    <!-- Slide 8: Event Notification System -->
+    <div class="slide">
+        <h2>Event Notification System</h2>
+        <div class="two-column">
+            <div class="column">
+                <h3>Dual-Channel Architecture</h3>
+                <table>
+                    <tr><th>Port</th><th>Purpose</th></tr>
+                    <tr><td>5050</td><td>CRUD Operations</td></tr>
+                    <tr><td>5051</td><td>Event Notifications</td></tr>
+                </table>
+                <h3 style="margin-top: 30px;">Supported Events</h3>
+                <ul>
+                    <li><span class="checkmark">✓</span> ItemAdded</li>
+                    <li><span class="checkmark">✓</span> ItemUpdated</li>
+                    <li><span class="checkmark">✓</span> ItemRemoved</li>
+                    <li><span class="checkmark">✓</span> ItemExpired</li>
+                    <li><span class="checkmark">✓</span> ItemEvicted</li>
+                </ul>
+            </div>
+            <div class="column">
+                <h3>Client Subscription</h3>
+                <div class="code-block">
+<span class="comment">// Subscribe to specific events</span>
+client.Subscribe(
+    [<span class="string">"ItemAdded"</span>, <span class="string">"ItemExpired"</span>],
+    keyPattern: <span class="string">"user:*"</span>
+);
+
+<span class="comment">// Handle events</span>
+client.ItemAdded += (s, e) => {
+    Console.WriteLine(
+        $<span class="string">"Added: {e.Key}"</span>);
+};
+                </div>
+                <div class="highlight-box">
+                    <strong>Filtering:</strong> By event type AND key pattern (e.g., "user:*", "session:*")
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">8 / 15</div>
+    </div>
+
+    <!-- Slide 9: Thread Safety -->
+    <div class="slide">
+        <h2>Thread Safety Strategy</h2>
+        <div class="two-column">
+            <div class="column">
+                <h3>Single Lock Approach</h3>
+                <div class="code-block">
+<span class="keyword">private readonly object</span> _capacityLock = <span class="keyword">new</span>();
+
+<span class="keyword">lock</span> (_capacityLock)
+{
+    <span class="comment">// Cache lookup</span>
+    <span class="comment">// LFU frequency update</span>
+    <span class="comment">// Bucket management</span>
+    <span class="comment">// All operations atomic!</span>
+}
+                </div>
+            </div>
+            <div class="column">
+                <h3>Why Not ConcurrentDictionary?</h3>
+                <ul>
+                    <li>LFU requires <strong>coordinated updates</strong> across multiple data structures</li>
+                    <li>Single lock ensures <strong>atomicity</strong> of compound operations</li>
+                    <li><strong>Simpler</strong> to reason about and debug</li>
+                    <li>Prevents subtle race conditions</li>
+                </ul>
+            </div>
+        </div>
+        <div class="highlight-box">
+            <strong>Key Insight:</strong> Thread-safe collections don't guarantee thread-safe compound operations. Explicit locking gives us full control.
+        </div>
+        <div class="slide-number">9 / 15</div>
+    </div>
+
+    <!-- Slide 10: .NET 8 Best Practices -->
+    <div class="slide">
+        <h2>.NET 8 Best Practices Applied</h2>
+        <table>
+            <tr><th>Practice</th><th>Implementation</th></tr>
+            <tr>
+                <td>Nullable Reference Types</td>
+                <td><code>object? Value</code>, <code>string? Error</code></td>
+            </tr>
+            <tr>
+                <td>Primary Constructors (C# 12)</td>
+                <td><code>class CacheEventArgs(CacheEvent e)</code></td>
+            </tr>
+            <tr>
+                <td>Collection Expressions</td>
+                <td><code>bucket = []</code></td>
+            </tr>
+            <tr>
+                <td>Guard Clauses</td>
+                <td><code>ArgumentNullException.ThrowIfNull()</code></td>
+            </tr>
+            <tr>
+                <td>Sealed Classes</td>
+                <td>Prevents inheritance, enables devirtualization</td>
+            </tr>
+            <tr>
+                <td>IDisposable Pattern</td>
+                <td>Proper cleanup of Timer resources</td>
+            </tr>
+            <tr>
+                <td>ConfigureAwait(false)</td>
+                <td>Avoid deadlocks in library code</td>
+            </tr>
+        </table>
+        <div class="slide-number">10 / 15</div>
+    </div>
+
+    <!-- Slide 11: Design Decisions -->
+    <div class="slide">
+        <h2>Key Design Decisions</h2>
+        <table>
+            <tr><th>Decision</th><th>Rationale</th></tr>
+            <tr>
+                <td><strong>TCP over HTTP</strong></td>
+                <td>Lower overhead, persistent connections, better for high-throughput</td>
+            </tr>
+            <tr>
+                <td><strong>Separate Notification Port</strong></td>
+                <td>Decoupled concerns, independent scaling, non-blocking events</td>
+            </tr>
+            <tr>
+                <td><strong>HashSet for LFU Buckets</strong></td>
+                <td>O(1) operations, simpler than LinkedList, lower memory</td>
+            </tr>
+            <tr>
+                <td><strong>Windows Service</strong></td>
+                <td>Production-ready, auto-restart, system integration</td>
+            </tr>
+            <tr>
+                <td><strong>JSON Serialization</strong></td>
+                <td>Human-readable, debuggable, flexible schema</td>
+            </tr>
+            <tr>
+                <td><strong>Thin Client Library</strong></td>
+                <td>Minimal dependencies, easy integration</td>
+            </tr>
+        </table>
+        <div class="slide-number">11 / 15</div>
+    </div>
+
+    <!-- Slide 12: Performance -->
+    <div class="slide">
+        <h2>Performance Characteristics</h2>
+        <table>
+            <tr><th>Operation</th><th>Time Complexity</th><th>Notes</th></tr>
+            <tr><td>Create</td><td><strong>O(1)</strong></td><td>May trigger O(1) eviction at capacity</td></tr>
+            <tr><td>Read</td><td><strong>O(1)</strong></td><td>Includes frequency increment</td></tr>
+            <tr><td>Update</td><td><strong>O(1)</strong></td><td>Value replacement only</td></tr>
+            <tr><td>Delete</td><td><strong>O(1)</strong></td><td>Removes from cache + frequency bucket</td></tr>
+            <tr><td>LFU Eviction</td><td><strong>O(1)</strong></td><td>Uses _minFrequency pointer</td></tr>
+            <tr><td>Background Cleanup</td><td>O(n)</td><td>Runs async, n = expired items only</td></tr>
+        </table>
+        <div class="highlight-box">
+            <strong>Memory:</strong> ~2x key storage (cache + frequency buckets) + per-item metadata
+        </div>
+        <div class="slide-number">12 / 15</div>
+    </div>
+
+    <!-- Slide 13: Live Demo -->
+    <div class="slide">
+        <h2>Live Demo</h2>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <h4>1. Basic CRUD</h4>
+                <p>Create, Read, Update, Delete operations</p>
+            </div>
+            <div class="feature-card">
+                <h4>2. Item Expiration</h4>
+                <p>Set 5-second TTL and watch it expire</p>
+            </div>
+            <div class="feature-card">
+                <h4>3. LFU Eviction</h4>
+                <p>Fill cache to capacity, add new item</p>
+            </div>
+            <div class="feature-card">
+                <h4>4. Event Notifications</h4>
+                <p>Subscribe and observe real-time events</p>
+            </div>
+        </div>
+        <div class="highlight-box" style="margin-top: 40px; text-align: center; font-size: 1.3em;">
+            <strong>Demo Application:</strong> CacheClientTest Console App
+        </div>
+        <div class="slide-number">13 / 15</div>
+    </div>
+
+    <!-- Slide 14: Future Enhancements -->
+    <div class="slide">
+        <h2>Future Enhancements</h2>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <h4>Clustering</h4>
+                <p>Distributed cache with replication and sharding</p>
+            </div>
+            <div class="feature-card">
+                <h4>Persistence</h4>
+                <p>Optional disk-based backup for crash recovery</p>
+            </div>
+            <div class="feature-card">
+                <h4>Metrics & Monitoring</h4>
+                <p>Prometheus/Grafana integration for observability</p>
+            </div>
+            <div class="feature-card">
+                <h4>Hot Reload</h4>
+                <p>Dynamic configuration changes without restart</p>
+            </div>
+        </div>
+        <div class="slide-number">14 / 15</div>
+    </div>
+
+    <!-- Slide 15: Q&A -->
+    <div class="slide qa-slide">
+        <h1>Questions?</h1>
+        <p style="font-size: 1.5em; color: #888; margin-top: 30px;">Thank you for your time!</p>
+        <div class="slide-number">15 / 15</div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+        <button onclick="prevSlide()">◀ Previous</button>
+        <button onclick="nextSlide()">Next ▶</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const progress = document.getElementById('progress');
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            progress.style.width = ((currentSlide + 1) / totalSlides * 100) + '%';
+        }
+
+        function nextSlide() {
+            showSlide(currentSlide + 1);
+        }
+
+        function prevSlide() {
+            showSlide(currentSlide - 1);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                prevSlide();
+            } else if (e.key === 'Home') {
+                showSlide(0);
+            } else if (e.key === 'End') {
+                showSlide(totalSlides - 1);
+            }
+        });
+
+        // Touch swipe support
+        let touchStartX = 0;
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.touches[0].clientX;
+        });
+        document.addEventListener('touchend', (e) => {
+            const touchEndX = e.changedTouches[0].clientX;
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 50) {
+                if (diff > 0) nextSlide();
+                else prevSlide();
+            }
+        });
+
+        // Initialize progress bar
+        progress.style.width = (1 / totalSlides * 100) + '%';
+    </script>
+</body>
+</html>
