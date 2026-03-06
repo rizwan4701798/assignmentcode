@@ -39,12 +39,7 @@ UpdateCustomerUsingWriteThru(customer);
 // Dispose cache
 cache?.Dispose();
 
-// ------------------------------------------------------------------------------------------
-/// <summary>
-/// Method to fetch a customer using ReadThru
-/// </summary>
-/// <param name="customerId">Unique customer ID</param>
-/// <returns>Customer object if found, null otherwise</returns>
+
 Customer? FetchCustomerUsingReadThru(string customerId)
 {
     Console.WriteLine("Fetching customer using ReadThru...");
@@ -83,15 +78,17 @@ void UpdateCustomerUsingWriteThru(Customer? customer)
     Console.WriteLine("Updating customer contact name using WriteThru...");
 
     // Modifying customer contact name
-    customer.ContactName = "Updated Contact - Demo 1";
+    customer.ContactName = "Updated Contact - Demo 3";
     CacheItem item = new CacheItem(customer);
 
     // Inserting updated customer back into cache; WriteThru will update DB as well
     cache?.Insert(
         customer.CustomerID,
         item,
-        new WriteThruOptions(WriteMode.WriteThru, writeThruProvider)
+        new WriteThruOptions (WriteMode.WriteThru, writeThruProvider)
     );
+
+   var custoner =  cache.Get<Customer>(customer.CustomerID);
 
     // Printing updated customer details
     Console.WriteLine("Customer updated in DB and cache.\n");

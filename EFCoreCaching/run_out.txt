@@ -1,0 +1,38 @@
+﻿
+Customer's Detail
+-----------------
+Customer ID : TOMSP
+Name        : Karin Josephs
+Company     : Toms Spezialit├ñten
+Address     : Luisenstr. 48
+
+Karin Josephs's Orders
+------------------------
+ Order ID   Order Date                Ship Name           
+ --------   -----------               ---------           
+ 10249      05/07/1996 12:00:00 am    Toms Spezialit├ñten  
+ 10438      06/02/1997 12:00:00 am    Toms Spezialit├ñten  
+ 10446      14/02/1997 12:00:00 am    Toms Spezialit├ñten  
+ 10548      26/05/1997 12:00:00 am    Toms Spezialit├ñten  
+ 10608      23/07/1997 12:00:00 am    Toms Spezialit├ñten  
+ 10967      23/03/1998 12:00:00 am    Toms Spezialit├ñten  
+
+Supplier ID          Company Name                             Phone Number         Postal Code         
+-------------------- ---------------------------------------- -------------------- --------------------
+System.InvalidOperationException: There is already an open DataReader associated with this Connection which must be closed first.
+   at Microsoft.Data.SqlClient.SqlInternalConnectionTds.ValidateConnectionForExecute(SqlCommand command)
+   at Microsoft.Data.SqlClient.SqlConnection.ValidateConnectionForExecute(String method, SqlCommand command)
+   at Microsoft.Data.SqlClient.SqlCommand.ValidateCommand(Boolean isAsync, String method)
+   at Microsoft.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, TaskCompletionSource`1 completion, Int32 timeout, Task& task, Boolean& usedCache, Boolean asyncWrite, Boolean inRetry, String method)
+   at Microsoft.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, String method)
+   at Microsoft.Data.SqlClient.SqlCommand.ExecuteReader(CommandBehavior behavior)
+   at Microsoft.Data.SqlClient.SqlCommand.ExecuteDbDataReader(CommandBehavior behavior)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReader(RelationalCommandParameterObject parameterObject)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.InitializeReader(Enumerator enumerator)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.<>c.<MoveNext>b__21_0(DbContext _, Enumerator enumerator)
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.Execute[TState,TResult](TState state, Func`3 operation, Func`3 verifySucceeded)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.Enumerator.MoveNext()
+   at Alachisoft.NCache.Samples.EFCoreCaching.GetSupplierInformation(NorthwindContext database) in C:\Users\rizwan_farooq\Documents\Assignment Code\EFCoreCaching\EFCoreCaching.cs:line 455
+   at Alachisoft.NCache.Samples.EFCoreCaching.SyncApproach(NorthwindContext database) in C:\Users\rizwan_farooq\Documents\Assignment Code\EFCoreCaching\EFCoreCaching.cs:line 229
+   at Alachisoft.NCache.Samples.EFCoreCaching.Run() in C:\Users\rizwan_farooq\Documents\Assignment Code\EFCoreCaching\EFCoreCaching.cs:line 43
+   at Alachisoft.NCache.Samples.Program.Main(String[] args) in C:\Users\rizwan_farooq\Documents\Assignment Code\EFCoreCaching\Program.cs:line 30

@@ -15,6 +15,14 @@ Console.WriteLine("Cache connected successfully.");
 string connStr = "Server=RIZWAN-FAROOQ\\SQLEXPRESS;Database=Northwind;Trusted_Connection=True;TrustServerCertificate=True;";
 
 
+using (SqlConnection conn = new SqlConnection(connStr))
+{
+    conn.Open();
+    Console.WriteLine("Connection successful!");
+}
+
+
+
 int productId = 1;
 Product product = LoadProductFromDatabase(productId);
 

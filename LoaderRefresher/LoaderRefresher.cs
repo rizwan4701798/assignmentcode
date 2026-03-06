@@ -146,14 +146,19 @@ namespace LoaderAndRefresher
                 case "suppliers":
                     lastRefreshTime = userContext as DateTime?;
                     var suppliersNeedToRefresh = FetchUpdatedSuppliers(lastRefreshTime);
-                    foreach (var obj in suppliersNeedToRefresh)
+                    for (int i = 0; i < 10; i++)
                     {
-                        var supplier = obj as Supplier;
-                        if (supplier == null) continue;
-                        string key = $"SupplierId:{supplier.SupplierID}";
-                        CacheItem cacheItem = new CacheItem(supplier);
-                        _cache?.Insert(key, cacheItem);
+                        foreach (var obj in suppliersNeedToRefresh)
+                        {
+                            var supplier = obj as Supplier;
+                            if (supplier == null) continue;
+                            string key = $"SupplierId:{supplier.SupplierID}";
+                            CacheItem cacheItem = new CacheItem(supplier);
+                            _cache?.Insert(key, cacheItem);
+                        }
+
                     }
+                    
                     break;
                 // Handling invalid dataset names
                 default:
@@ -302,7 +307,7 @@ namespace LoaderAndRefresher
         {
             // Checking for updates in products dataset
             bool result = false;
-            string query = $"select count(*) from dbo.Products where LastModify > '{dateTime as DateTime?}'";
+            string query = $"select count(*) from dbo.Products where UnitsInStock > 10";
             result = ExecuteAggregateQuery(query) > 0;
 
             return result;
@@ -319,7 +324,7 @@ namespace LoaderAndRefresher
         {
             // Checking for updates in suppliers dataset
             bool result = false;
-            string query = $"select count(*) from dbo.Suppliers where LastModify > '{dateTime as DateTime?}'";
+            string query = $"select count(*) from dbo.Suppliers where SupplierID > 10";
             result = ExecuteAggregateQuery(query) > 0;
 
             return result;
@@ -334,7 +339,7 @@ namespace LoaderAndRefresher
         private IList<object> FetchUpdatedProducts(object dateTime)
         {
             // Query to select products modified after the given dateTime
-            string query = $"select * from dbo.Products where LastModify > '{dateTime as DateTime?}'";
+            string query = $"select * from dbo.Products where UnitsInStock > 10";
 
             // Executing the query and retrieving the data
             var data = ExecuteQuery<Product>(query);
@@ -352,7 +357,7 @@ namespace LoaderAndRefresher
         private IList<object> FetchUpdatedSuppliers(object dateTime) 
         {
             // Query to select suppliers modified after the given dateTime
-            string query = $"select * from dbo.Suppliers where LastModify > '{dateTime as DateTime?}'";
+            string query = $"select * from dbo.Suppliers where SupplierID > 10";
 
             // Executing the query and retrieving the data
             var data = ExecuteQuery<Supplier>(query);

@@ -98,19 +98,28 @@ namespace Alachisoft.NCache.Samples.BackingSource
             ProviderLogger.Log($"WriteToDataSource (Single) called for key: {operation?.Key}");
             bool result = false;
 
-            OperationResult operationResult = new OperationResult(operation, OperationResult.Status.Failure);
+            OperationResult operationResult = new OperationResult(operation, OperationResult.Status.FailureRetry);
 
             Customer? value = operation.ProviderItem.GetValue<Customer>();
+            return operationResult;
 
             if (value != null)
             {
-                result = SaveCustomer(value);
+                try
+                {
+                    result = SaveCustomer(value);
 
-                if (result)
-                    operationResult.OperationStatus = OperationResult.Status.Success;
+                    if (result)
+                        operationResult.OperationStatus = OperationResult.Status.Failure;
+
+                }
+                catch (Exception)
+                {
+                }
+                
             }
 
-            return operationResult;
+            
         }
 
         private bool SaveCustomer(Customer customer)
@@ -118,7 +127,7 @@ namespace Alachisoft.NCache.Samples.BackingSource
             const string query = @"
                 UPDATE Customers 
                 SET CompanyName = @CompanyName, ContactName = @ContactName, City = @City, Country = @Country 
-                WHERE CustomerID = @CustomerID;
+                WHERE CustomerID1 = @CustomerID;
 
                 IF @@ROWCOUNT = 0
                 INSERT INTO Customers (CustomerID, CompanyName, ContactName, City, Country)
